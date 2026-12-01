@@ -1,59 +1,60 @@
 const COLOR_HEX = {
   "marrón": "#8b5e3c",
-  "rosa": "#f472b6",
-  "negro": "#18181b",
-  "blanco": "#f8fafc",
-  "naranja": "#fb923c",
-  "amarillo": "#facc15",
-  "verde": "#22c55e",
-  "azul": "#3b82f6",
-  "rojo": "#ef4444",
-  "carbón": "#334155",
-  "gris pizarra": "#64748b",
-  "marfil": "#fef3c7",
-  "púrpura": "#a855f7",
-  "índigo": "#6366f1",
-  "cia": "#06b6d4",
-  "cian": "#06b6d4",
-  "azul marino": "#1e3a8a",
-  "verde bosque": "#15803d",
-  "esmeralda": "#10b981",
-  "mostaza": "#eab308",
-  "cobre": "#b45309",
-  "granate": "#881337",
-  "carmesí": "#dc2626",
-  "gris": "#9ca3af",
-  "dorado": "#fbbf24",
-  "morado": "#9333ea",
+  "rosa": "#e6a4b4",
+  "negro": "#1c1917",
+  "blanco": "#faf3e8",
+  "naranja": "#e07a5f",
+  "amarillo": "#eab676",
+  "verde": "#4f772d",
+  "azul": "#457b9d",
+  "rojo": "#bc4749",
+  "carbón": "#363432",
+  "gris pizarra": "#6b705c",
+  "marfil": "#faedcd",
+  "púrpura": "#8e6c88",
+  "índigo": "#4a5568",
+  "cia": "#5296a5",
+  "cian": "#5296a5",
+  "azul marino": "#1d3557",
+  "verde bosque": "#2d6a4f",
+  "esmeralda": "#2a9d8f",
+  "mostaza": "#d4a373",
+  "cobre": "#b5651d",
+  "granate": "#722f37",
+  "carmesí": "#9e2a2b",
+  "gris": "#9a8c98",
+  "dorado": "#e0a96d",
+  "morado": "#6d597a",
   "plateado": "#cbd5e1",
 };
 
 const THEME_PALETTES = [
-  { bg1: "#0b1914", bg2: "#133b2a", accent: "#1ed760", accent2: "#ffd166" },
-  { bg1: "#1d1135", bg2: "#3b1c6e", accent: "#ff6b9d", accent2: "#00f5d4" },
-  { bg1: "#2b0f1b", bg2: "#5b1831", accent: "#ffbe0b", accent2: "#fb5607" },
-  { bg1: "#0a1c2e", bg2: "#16425b", accent: "#38bdf8", accent2: "#f472b6" },
-  { bg1: "#1f170b", bg2: "#4a3010", accent: "#f59e0b", accent2: "#34d399" },
-  { bg1: "#190e2e", bg2: "#431757", accent: "#c084fc", accent2: "#22d3ee" },
-  { bg1: "#1b1111", bg2: "#4a1c24", accent: "#fb7185", accent2: "#fde047" },
-  { bg1: "#090d16", bg2: "#112a24", accent: "#1ed760", accent2: "#a78bfa" },
+  { bg1: "#140e0b", bg2: "#2c1c14", accent: "#e0a96d", accent2: "#f4d8ab" },
+  { bg1: "#0e1814", bg2: "#1b3328", accent: "#d4a373", accent2: "#faedcd" },
+  { bg1: "#1c0d12", bg2: "#3d1823", accent: "#e6a4b4", accent2: "#f7d9c4" },
+  { bg1: "#0d1522", bg2: "#1a2b44", accent: "#eab676", accent2: "#a5c4d4" },
+  { bg1: "#18100a", bg2: "#3b2214", accent: "#e07a5f", accent2: "#f2cc8f" },
+  { bg1: "#16101f", bg2: "#2e2042", accent: "#cbb2fe", accent2: "#fde2e4" },
+  { bg1: "#1b0f0e", bg2: "#421d1b", accent: "#e58f65", accent2: "#f6d58e" },
+  { bg1: "#121316", bg2: "#26231e", accent: "#f0b67f", accent2: "#b5c99a" },
 ];
 
 const COLOR_TO_THEME = {
-  "verde": 0,
-  "esmeralda": 0,
-  "verde bosque": 0,
-  "rosa": 1,
+  "verde": 1,
+  "esmeralda": 1,
+  "verde bosque": 1,
+  "rosa": 2,
+  "granate": 2,
   "morado": 5,
   "púrpura": 5,
   "rojo": 6,
   "carmesí": 6,
-  "granate": 2,
-  "naranja": 2,
-  "amarillo": 4,
-  "dorado": 4,
-  "mostaza": 4,
+  "naranja": 4,
   "cobre": 4,
+  "amarillo": 0,
+  "dorado": 0,
+  "mostaza": 0,
+  "marrón": 0,
   "azul": 3,
   "cian": 3,
   "cia": 3,
@@ -76,6 +77,7 @@ const state = {
   duel: null,
   lastPngUrl: null,
   lastPngFile: null,
+  autoResyncedExpired: false,
 };
 
 function loadShortlist() {
@@ -114,7 +116,7 @@ function escapeHtml(str) {
 }
 
 function getColorHex(name) {
-  return COLOR_HEX[String(name || "").trim().toLowerCase()] || "#94a3b8";
+  return COLOR_HEX[String(name || "").trim().toLowerCase()] || "#a8a29e";
 }
 
 function setTheme(index) {
@@ -133,36 +135,36 @@ function applyThemeFromBook(book) {
   }
 }
 
-function renderCover(book, small = false) {
-  if (book.cover_url) {
-    return `<img src="${escapeHtml(book.cover_url)}" alt="${escapeHtml(book.title)}" loading="lazy" />`;
-  }
-  const c1 = book.colors?.[0] ? getColorHex(book.colors[0]) : "var(--accent)";
-  const c2 = book.colors?.[1] ? getColorHex(book.colors[1]) : "#0f172a";
-  if (small) {
-    return `
-      <div class="cover-fallback" style="background: linear-gradient(150deg, ${c1}55, ${c2}ee); padding: 8px; font-size: 0.66rem;">
-        <div class="cover-fallback-title" style="font-size: 0.72rem;">${escapeHtml(book.title)}</div>
-      </div>
-    `;
-  }
-  return `
-    <div class="cover-fallback" style="background: linear-gradient(155deg, ${c1}66, ${c2}f0);">
-      <div class="cover-fallback-title">${escapeHtml(book.title)}</div>
-      <div class="cover-fallback-author">${escapeHtml(book.author_display)}</div>
-    </div>
-  `;
-}
+window.handleCoverError = function handleCoverError(img) {
+  const fb = img.nextElementSibling;
+  img.remove();
+  if (fb) fb.classList.remove("hidden");
 
-function renderStatsRibbon(stats) {
-  const el = document.getElementById("stats-ribbon");
-  el.innerHTML = `
-    <div class="stat-chip"><span class="stat-chip-val">${stats.pending + stats.unfinished}</span><span class="stat-chip-lbl">Candidatos listos</span></div>
-    <div class="stat-chip"><span class="stat-chip-val">${stats.read}</span><span class="stat-chip-lbl">Libros leídos</span></div>
-    <div class="stat-chip"><span class="stat-chip-val">${stats.unfinished}</span><span class="stat-chip-lbl">Por terminar</span></div>
-    <div class="stat-chip"><span class="stat-chip-val">${stats.english_candidates}</span><span class="stat-chip-lbl">Pendientes en inglés</span></div>
-    <div class="stat-chip"><span class="stat-chip-val">${stats.with_description}</span><span class="stat-chip-lbl">Con sinopsis para IA</span></div>
-  `;
+  if (!state.autoResyncedExpired && state.library?.synced_at) {
+    const ageMs = Date.now() - new Date(state.library.synced_at).getTime();
+    if (ageMs > 45 * 60 * 1000) {
+      state.autoResyncedExpired = true;
+      fetchLibrary(true);
+    }
+  }
+};
+
+function renderCover(book, small = false) {
+  const c1 = book.colors?.[0] ? getColorHex(book.colors[0]) : "var(--accent)";
+  const c2 = book.colors?.[1] ? getColorHex(book.colors[1]) : "#1a120e";
+  const fallbackHtml = small
+    ? `<div class="cover-fallback${book.cover_url ? " hidden" : ""}" style="background: linear-gradient(150deg, ${c1}66, ${c2}ee); padding: 8px; font-size: 0.66rem;">
+         <div class="cover-fallback-title" style="font-size: 0.72rem;">${escapeHtml(book.title)}</div>
+       </div>`
+    : `<div class="cover-fallback${book.cover_url ? " hidden" : ""}" style="background: linear-gradient(155deg, ${c1}77, ${c2}f2);">
+         <div class="cover-fallback-title">${escapeHtml(book.title)}</div>
+         <div class="cover-fallback-author">${escapeHtml(book.author_display)}</div>
+       </div>`;
+
+  if (book.cover_url) {
+    return `<img src="${escapeHtml(book.cover_url)}" alt="${escapeHtml(book.title)}" loading="lazy" referrerpolicy="no-referrer" onerror="handleCoverError(this)" />${fallbackHtml}`;
+  }
+  return fallbackHtml;
 }
 
 function renderReadingStrip(readingBooks) {
@@ -216,7 +218,6 @@ async function updateNotionBookStatus(bookId, newStatus) {
       throw new Error(data.message || `HTTP ${res.status}`);
     }
     state.library = data.library;
-    renderStatsRibbon(state.library.stats);
     renderReadingStrip(state.library.reading_books);
     renderRefSelect(document.getElementById("ref-search").value);
     populateCocktailFacets();
@@ -313,8 +314,8 @@ function toggleShortlist(book) {
     state.shortlist.unshift(book);
   }
   saveShortlist();
-  if (state.currentResult?.book?.id === book.id) {
-    renderResultStage(state.currentResult, "result-stage", false);
+  if (state.currentResult?.book?.id === book.id && !document.getElementById("reveal-modal").classList.contains("hidden")) {
+    renderRevealContent(state.currentResult, false);
   }
   renderTbrGrid();
   renderCompareGrid();
@@ -343,6 +344,10 @@ function pushHistory(result) {
 
 function renderHistoryStrip() {
   const strip = document.getElementById("history-strip");
+  const reopenBtn = document.getElementById("btn-reopen-last");
+  if (reopenBtn) {
+    reopenBtn.classList.toggle("hidden", !state.currentResult?.ok);
+  }
   if (state.history.length < 2) {
     strip.classList.add("hidden");
     strip.innerHTML = "";
@@ -351,7 +356,7 @@ function renderHistoryStrip() {
   strip.classList.remove("hidden");
   const activeId = state.currentResult?.book?.id;
   strip.innerHTML =
-    `<span class="kicker" style="flex:0 0 auto;">Historial:</span>` +
+    `<span class="kicker" style="flex:0 0 auto;">Recientes:</span>` +
     state.history
       .map(
         (res, idx) =>
@@ -362,24 +367,48 @@ function renderHistoryStrip() {
   strip.querySelectorAll(".history-pill").forEach((btn) => {
     btn.addEventListener("click", () => {
       const item = state.history[Number(btn.getAttribute("data-hist-idx"))];
-      if (item) renderResultStage(item, "result-stage", false);
+      if (item) openRevealModal(item, false);
     });
   });
 }
 
-function renderResultStage(result, targetContainerId = "result-stage", recordHistory = true) {
-  const stage = document.getElementById(targetContainerId);
-  stage.classList.remove("hidden");
+function openRevealLoading(titleText, subtitleText) {
+  const modal = document.getElementById("reveal-modal");
+  const body = document.getElementById("reveal-body");
+  document.getElementById("reveal-eyebrow").textContent = "🕯️ Consultando tu librería...";
+  body.innerHTML = `
+    <div style="text-align:center;padding:34px 12px;">
+      <div class="spinner"></div>
+      <h3 class="panel-title">${escapeHtml(titleText)}</h3>
+      <p class="panel-muted">${escapeHtml(subtitleText)}</p>
+    </div>
+  `;
+  modal.classList.remove("hidden");
+}
+
+function closeRevealModal() {
+  document.getElementById("reveal-modal").classList.add("hidden");
+}
+
+function openRevealModal(result, recordHistory = true, eyebrowText = "✨ ¡Tachán! Esta es tu elección") {
+  document.getElementById("reveal-eyebrow").textContent = eyebrowText;
+  renderRevealContent(result, recordHistory);
+  document.getElementById("reveal-modal").classList.remove("hidden");
+}
+
+function renderRevealContent(result, recordHistory = true) {
+  const body = document.getElementById("reveal-body");
 
   if (!result.ok) {
-    stage.innerHTML = `<div class="alert-card">⚠️ ${escapeHtml(result.message || "No se pudo generar recomendación.")}</div>`;
+    document.getElementById("reveal-eyebrow").textContent = "📖 Sin coincidencia directa";
+    body.innerHTML = `<div class="alert-card">⚠️ ${escapeHtml(result.message || "No se pudo generar recomendación.")}</div>`;
     return;
   }
 
   state.currentResult = result;
   const book = result.book;
   applyThemeFromBook(book);
-  if (recordHistory && targetContainerId === "result-stage") {
+  if (recordHistory) {
     pushHistory(result);
   } else {
     renderHistoryStrip();
@@ -414,7 +443,7 @@ function renderResultStage(result, targetContainerId = "result-stage", recordHis
   const alts = result.alternatives || [];
   const altsHtml = alts.length
     ? `<div>
-         <span class="kicker">También encajan</span>
+         <span class="kicker">Otras joyas que encajan</span>
          <div class="alternatives-grid" style="margin-top:8px;">
            ${alts
              .map(
@@ -433,7 +462,7 @@ function renderResultStage(result, targetContainerId = "result-stage", recordHis
        </div>`
     : "";
 
-  stage.innerHTML = `
+  body.innerHTML = `
     <article class="match-card">
       <div class="match-cover">${renderCover(book, false)}</div>
       <div class="match-body">
@@ -454,7 +483,7 @@ function renderResultStage(result, targetContainerId = "result-stage", recordHis
         ${book.description ? `<div class="match-synopsis">${escapeHtml(book.description)}</div>` : ""}
         <div class="match-actions">
           <button id="btn-start-reading" class="action-btn glow-btn" type="button">📖 Empezar ahora</button>
-          <button id="btn-retry-mode" class="action-btn" type="button">🎲 Probar otro</button>
+          ${state.lastMode ? `<button id="btn-retry-mode" class="action-btn" type="button">🎲 Probar otro</button>` : ""}
           <button id="btn-discard-book" class="action-btn secondary" type="button">✕ Descartar</button>
           <button id="btn-toggle-shortlist" class="action-btn secondary" type="button">
             ${saved ? "★ En comparativa" : "☆ Comparar"}
@@ -467,45 +496,44 @@ function renderResultStage(result, targetContainerId = "result-stage", recordHis
     ${altsHtml}
   `;
 
-  stage.querySelector("#btn-start-reading")?.addEventListener("click", () => {
+  body.querySelector("#btn-start-reading")?.addEventListener("click", () => {
     updateNotionBookStatus(book.id, "Leyendo");
   });
-  stage.querySelector("#btn-retry-mode")?.addEventListener("click", () => {
+  body.querySelector("#btn-retry-mode")?.addEventListener("click", () => {
     rerunLastMode();
   });
-  stage.querySelector("#btn-discard-book")?.addEventListener("click", () => {
+  body.querySelector("#btn-discard-book")?.addEventListener("click", () => {
     state.discardedIds.add(book.id);
     updateDiscardStatus();
-    rerunLastMode();
+    if (state.lastMode) {
+      rerunLastMode();
+    } else {
+      closeRevealModal();
+    }
   });
-  stage.querySelector("#btn-toggle-shortlist")?.addEventListener("click", () => {
+  body.querySelector("#btn-toggle-shortlist")?.addEventListener("click", () => {
     toggleShortlist(book);
   });
-  stage.querySelector("#btn-story-png")?.addEventListener("click", () => {
+  body.querySelector("#btn-story-png")?.addEventListener("click", () => {
     generateStoryPng(result);
   });
-  stage.querySelectorAll(".alt-card").forEach((btn) => {
+  body.querySelectorAll(".alt-card").forEach((btn) => {
     btn.addEventListener("click", () => {
       const idx = Number(btn.getAttribute("data-alt-index"));
       const promoted = alts[idx];
       if (!promoted) return;
       const newAlts = [book, ...alts.filter((_, i) => i !== idx)];
-      renderResultStage(
+      openRevealModal(
         {
           ...result,
           book: promoted,
           reason: promoted.ai_reason || result.reason,
           alternatives: newAlts.slice(0, 2),
         },
-        targetContainerId,
         true
       );
     });
   });
-
-  if (targetContainerId === "result-stage") {
-    stage.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  }
 }
 
 function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight, maxLines = 4) {
@@ -549,12 +577,11 @@ function generateStoryPng(result) {
   const grad = ctx.createLinearGradient(0, 0, w, h);
   grad.addColorStop(0, pal.bg1);
   grad.addColorStop(0.55, pal.bg2);
-  grad.addColorStop(1, "#090d16");
+  grad.addColorStop(1, "#0d0907");
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, w, h);
 
-  // Ambient orbs
-  ctx.globalAlpha = 0.28;
+  ctx.globalAlpha = 0.25;
   ctx.fillStyle = pal.accent;
   ctx.beginPath();
   ctx.arc(w - 120, 180, 290, 0, Math.PI * 2);
@@ -565,22 +592,19 @@ function generateStoryPng(result) {
   ctx.fill();
   ctx.globalAlpha = 1;
 
-  // Glass card
-  ctx.fillStyle = "rgba(15, 23, 42, 0.68)";
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.18)";
+  ctx.fillStyle = "rgba(24, 16, 12, 0.72)";
+  ctx.strokeStyle = "rgba(243, 213, 165, 0.22)";
   ctx.lineWidth = 3;
   ctx.beginPath();
-  ctx.roundRect(72, 140, w - 144, h - 280, 48);
+  ctx.roundRect(72, 140, w - 144, h - 280, 44);
   ctx.fill();
   ctx.stroke();
 
-  // Header
   ctx.fillStyle = pal.accent;
   ctx.font = "800 30px sans-serif";
   ctx.fillText("NEXT READ · PRÓXIMA LECTURA", 128, 238);
 
-  // Match badge
-  ctx.fillStyle = "rgba(255, 255, 255, 0.12)";
+  ctx.fillStyle = "rgba(250, 243, 232, 0.1)";
   ctx.beginPath();
   ctx.roundRect(128, 278, Math.min(w - 256, 620), 62, 31);
   ctx.fill();
@@ -588,17 +612,14 @@ function generateStoryPng(result) {
   ctx.font = "800 28px sans-serif";
   ctx.fillText(String(result.match_badge || "Recomendación").slice(0, 34), 158, 319);
 
-  // Title
-  ctx.fillStyle = "#f8fafc";
-  ctx.font = "900 72px sans-serif";
+  ctx.fillStyle = "#faf3e8";
+  ctx.font = "800 72px Georgia, serif";
   let y = wrapCanvasText(ctx, book.title, 128, 450, w - 256, 86, 4);
 
-  // Author
-  ctx.fillStyle = "rgba(248, 250, 252, 0.78)";
+  ctx.fillStyle = "rgba(250, 243, 232, 0.78)";
   ctx.font = "600 40px sans-serif";
   y = wrapCanvasText(ctx, book.author_display, 128, y + 22, w - 256, 52, 2);
 
-  // Saga / Pages
   const metaParts = [];
   if (book.series) metaParts.push(`${book.series}${book.saga_number != null ? ` #${book.saga_number}` : ""}`);
   if (book.total_pages) metaParts.push(`${Math.round(book.total_pages)} págs`);
@@ -609,20 +630,18 @@ function generateStoryPng(result) {
     y = wrapCanvasText(ctx, metaParts.join(" · "), 128, y + 36, w - 256, 44, 2);
   }
 
-  // Reason box
   const reasonTop = Math.max(y + 54, 880);
-  ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
+  ctx.fillStyle = "rgba(250, 243, 232, 0.07)";
   ctx.beginPath();
-  ctx.roundRect(128, reasonTop, w - 256, 360, 32);
+  ctx.roundRect(128, reasonTop, w - 256, 360, 28);
   ctx.fill();
   ctx.fillStyle = pal.accent;
   ctx.fillRect(128, reasonTop + 28, 8, 304);
 
-  ctx.fillStyle = "#f8fafc";
+  ctx.fillStyle = "#faf3e8";
   ctx.font = "600 34px sans-serif";
   wrapCanvasText(ctx, result.reason || "", 168, reasonTop + 76, w - 336, 48, 6);
 
-  // Tags
   const tags = [...(book.genres || []), ...(book.tones || [])].slice(0, 5);
   if (tags.length) {
     ctx.fillStyle = pal.accent2;
@@ -630,9 +649,9 @@ function generateStoryPng(result) {
     wrapCanvasText(ctx, tags.map((t) => `#${t}`).join("   "), 128, h - 320, w - 256, 42, 2);
   }
 
-  ctx.fillStyle = "rgba(255, 255, 255, 0.48)";
+  ctx.fillStyle = "rgba(250, 243, 232, 0.48)";
   ctx.font = "600 28px sans-serif";
-  ctx.fillText("Oráculo Lector conectado a Notion", 128, h - 200);
+  ctx.fillText("Tu Librería Oráculo conectada a Notion", 128, h - 200);
 
   canvas.toBlob((blob) => {
     if (!blob) return;
@@ -658,15 +677,13 @@ function getGeminiConstraints() {
   };
 }
 
-async function runRecommendMode(mode, filters = null, targetId = "result-stage") {
+async function runRecommendMode(mode, filters = null) {
   state.lastMode = mode;
   document.querySelectorAll(".mode-tile").forEach((el) => {
     el.classList.toggle("active", el.getAttribute("data-mode") === mode);
   });
 
-  const stage = document.getElementById(targetId);
-  stage.classList.remove("hidden");
-  stage.innerHTML = `<div class="state-card" style="margin:0 auto;"><div class="spinner"></div><p>Consultando tu estantería...</p></div>`;
+  openRevealLoading("Buscando en tus estantes...", "Eligiendo tu próxima lectura entre tus libros pendientes.");
 
   const ref = getSelectedRefBook();
   const res = await fetch("/api/recommend", {
@@ -680,7 +697,7 @@ async function runRecommendMode(mode, filters = null, targetId = "result-stage")
     }),
   });
   const data = await res.json();
-  renderResultStage(data, targetId, true);
+  openRevealModal(data, true);
 }
 
 async function runGeminiMode(mode, moodPrompt = "") {
@@ -688,14 +705,10 @@ async function runGeminiMode(mode, moodPrompt = "") {
   state.lastMoodPrompt = moodPrompt;
   document.querySelectorAll(".mode-tile").forEach((el) => el.classList.remove("active"));
 
-  const stage = document.getElementById("result-stage");
-  stage.classList.remove("hidden");
-  stage.innerHTML = `
-    <div class="state-card" style="margin:0 auto;">
-      <div class="spinner"></div>
-      <h3>Gemini 3.8 Flash está leyendo tus sinopsis...</h3>
-      <p>Buscando la atmósfera exacta entre tus libros pendientes.</p>
-    </div>`;
+  openRevealLoading(
+    "El librero IA está leyendo tus sinopsis...",
+    "Gemini 3.8 Flash busca la atmósfera exacta entre tus libros pendientes."
+  );
 
   const ref = getSelectedRefBook();
   const res = await fetch("/api/gemini", {
@@ -710,7 +723,7 @@ async function runGeminiMode(mode, moodPrompt = "") {
     }),
   });
   const data = await res.json();
-  renderResultStage(data, "result-stage", true);
+  openRevealModal(data, true, "🪶 ¡Tachán! El librero te recomienda...");
 }
 
 function rerunLastMode() {
@@ -720,7 +733,7 @@ function rerunLastMode() {
   } else if (state.lastMode === "gemini_mood") {
     runGeminiMode("mood", state.lastMoodPrompt);
   } else if (state.lastMode === "cocktail") {
-    runRecommendMode("cocktail", getCocktailFilters(), "cocktail-result-slot");
+    runRecommendMode("cocktail", getCocktailFilters());
   } else {
     runRecommendMode(state.lastMode);
   }
@@ -820,19 +833,19 @@ function renderTbrGrid() {
     btn.addEventListener("click", () => {
       const book = byId.get(btn.getAttribute("data-id"));
       if (!book) return;
-      renderResultStage(
+      state.lastMode = null;
+      openRevealModal(
         {
           ok: true,
           mode: "inspect",
-          match_badge: "Ficha de Pendiente",
+          match_badge: "Ficha de Estantería",
           reason: book.tones.length ? `Tonos: ${book.tones.join(", ")}` : "Seleccionado desde tu explorador TBR.",
           book,
           alternatives: [],
         },
-        "cocktail-result-slot",
-        false
+        false,
+        "📖 Ficha del libro"
       );
-      document.getElementById("cocktail-result-slot").scrollIntoView({ behavior: "smooth", block: "nearest" });
     });
   });
 }
@@ -969,7 +982,7 @@ function renderCompareGrid() {
   renderCompareBadge();
   const grid = document.getElementById("compare-grid");
   if (!state.shortlist.length) {
-    grid.innerHTML = `<div class="state-card" style="grid-column:1/-1;margin:16px auto;"><h3>Tu comparativa está vacía</h3><p class="panel-muted">Pulsa "Comparar" en cualquier recomendación para enfrentar tus finalistas aquí.</p></div>`;
+    grid.innerHTML = `<div class="state-card" style="grid-column:1/-1;margin:16px auto;"><h3>Tu mesa de selección está vacía</h3><p class="panel-muted">Pulsa "Comparar" en cualquier recomendación para enfrentar tus finalistas aquí.</p></div>`;
     return;
   }
 
@@ -1037,7 +1050,7 @@ function renderShelfView() {
           <div class="bar-track" style="max-width:none;"><div class="bar-fill" style="width:${s.progress_pct}%"></div></div>
           <div class="book-sub">Siguiente: <strong>${escapeHtml(s.next_book.title)}</strong>${s.next_book.saga_number != null ? ` (#${s.next_book.saga_number})` : ""}</div>
           <div class="reading-actions">
-            <button class="tiny-btn btn-series-pick" data-id="${escapeHtml(s.next_book.id)}" type="button">🔮 Abrir en Oráculo</button>
+            <button class="tiny-btn btn-series-pick" data-id="${escapeHtml(s.next_book.id)}" type="button">🔮 Abrir ficha</button>
             <button class="tiny-btn btn-series-start" data-id="${escapeHtml(s.next_book.id)}" type="button">📖 Empezar</button>
           </div>
         </div>
@@ -1050,15 +1063,19 @@ function renderShelfView() {
       btn.addEventListener("click", () => {
         const s = byId.get(btn.getAttribute("data-id"));
         if (!s) return;
-        switchView("oracle");
-        renderResultStage({
-          ok: true,
-          mode: "continue_saga",
-          match_badge: `Continuar Saga · ${s.name}`,
-          reason: `Llevas ${s.read_count} de ${s.total_count} libros leídos en ${s.name}.`,
-          book: s.next_book,
-          alternatives: [],
-        });
+        state.lastMode = null;
+        openRevealModal(
+          {
+            ok: true,
+            mode: "continue_saga",
+            match_badge: `Continuar Saga · ${s.name}`,
+            reason: `Llevas ${s.read_count} de ${s.total_count} libros leídos en ${s.name}.`,
+            book: s.next_book,
+            alternatives: [],
+          },
+          true,
+          "📚 ¡Siguiente entrega lista!"
+        );
       });
     });
     seriesGrid.querySelectorAll(".btn-series-start").forEach((btn) => {
@@ -1093,7 +1110,7 @@ function renderShelfView() {
 
   const dnaGrid = document.getElementById("tbr-dna-grid");
   dnaGrid.innerHTML = [
-    renderRankCard("Géneros en tu pila", "📚 TBR Géneros", analytics.top_genres || [], "filter-genre"),
+    renderRankCard("Géneros en tus estantes", "📚 TBR Géneros", analytics.top_genres || [], "filter-genre"),
     renderRankCard("Tonos pendientes", "✨ TBR Tonos", analytics.top_tones || [], "filter-tone"),
     renderRankCard("Ritmos disponibles", "⚡ TBR Ritmos", analytics.top_paces || [], "filter-pace"),
     renderRankCard("Paleta de portadas", "🎨 TBR Colores", analytics.top_colors || [], "filter-color"),
@@ -1149,13 +1166,13 @@ async function fetchLibrary(forceSync = false) {
       throw new Error(data.error || `HTTP ${res.status}`);
     }
     state.library = data;
+    state.autoResyncedExpired = false;
     loading.classList.add("hidden");
     errorView.classList.add("hidden");
 
     const syncedAt = data.synced_at ? new Date(data.synced_at).toLocaleString("es-ES") : "Recién sincronizado";
-    document.getElementById("sync-status").textContent = `${data.stats.total} libros · ${syncedAt}`;
+    document.getElementById("sync-status").textContent = `${data.stats.total} libros en tu librería · ${syncedAt}`;
 
-    renderStatsRibbon(data.stats);
     renderReadingStrip(data.reading_books);
     renderRefSelect(document.getElementById("ref-search").value);
     populateCocktailFacets();
@@ -1198,6 +1215,12 @@ document.addEventListener("DOMContentLoaded", () => {
     btn.addEventListener("click", () => runRecommendMode(btn.getAttribute("data-mode")));
   });
 
+  document.getElementById("btn-reopen-last").addEventListener("click", () => {
+    if (state.currentResult?.ok) {
+      openRevealModal(state.currentResult, false);
+    }
+  });
+
   document.getElementById("btn-clear-discards").addEventListener("click", () => {
     state.discardedIds.clear();
     updateDiscardStatus();
@@ -1237,7 +1260,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   document.getElementById("btn-cocktail-pick").addEventListener("click", () => {
-    runRecommendMode("cocktail", getCocktailFilters(), "cocktail-result-slot");
+    runRecommendMode("cocktail", getCocktailFilters());
   });
 
   document.getElementById("btn-start-duel").addEventListener("click", startDuel);
@@ -1250,12 +1273,28 @@ document.addEventListener("DOMContentLoaded", () => {
     renderTbrGrid();
   });
 
+  document.getElementById("btn-close-reveal").addEventListener("click", closeRevealModal);
+  document.getElementById("reveal-modal").addEventListener("click", (e) => {
+    if (e.target.id === "reveal-modal") closeRevealModal();
+  });
+
   document.getElementById("btn-close-png-modal").addEventListener("click", () => {
     document.getElementById("png-modal").classList.add("hidden");
   });
   document.getElementById("png-modal").addEventListener("click", (e) => {
     if (e.target.id === "png-modal") document.getElementById("png-modal").classList.add("hidden");
   });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      if (!document.getElementById("png-modal").classList.contains("hidden")) {
+        document.getElementById("png-modal").classList.add("hidden");
+      } else if (!document.getElementById("reveal-modal").classList.contains("hidden")) {
+        closeRevealModal();
+      }
+    }
+  });
+
   document.getElementById("btn-share-png").addEventListener("click", async () => {
     if (!state.lastPngFile || !navigator.share) return;
     try {

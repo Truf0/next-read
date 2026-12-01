@@ -22,11 +22,11 @@ _SYNC_LOCK = threading.Lock()
 
 
 def _get_or_sync_library() -> dict[str, Any]:
-    library = load_cached_library()
+    library = load_cached_library(max_age_seconds=1800)
     if library is not None:
         return library
     with _SYNC_LOCK:
-        library = load_cached_library()
+        library = load_cached_library(max_age_seconds=1800)
         if library is not None:
             return library
         return sync_from_notion()

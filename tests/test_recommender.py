@@ -8,7 +8,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from recommender import _extract_interaction_text, prepare_library_payload, recommend_book
+from notion_sync import update_book_status
+from recommender import _extract_interaction_text, prepare_library_payload, recommend_book, recommend_with_gemini
 
 
 def _sample_library() -> dict:
@@ -171,6 +172,49 @@ class RecommenderTests(unittest.TestCase):
             ]
         }
         self.assertEqual(_extract_interaction_text(sample), '{"winner_index": 0}')
+
+    def test_tbr_analytics_and_active_series(self) -> None:
+        analytics = self.payload["tbr_analytics"]
+        self.assertTrue(analytics["top_genres"])
+        self.assertEqual(analytics["top_genres"][0]["name"], "Fantasía")
+        active = analytics["active_series"]
+        self.assertEqual(len(active), 1)
+        self.assertEqual(active[0]["name"], "Nacidos de la Bruma")
+        self.assertEqual(active[0]["next_book"]["id"], "b-saga-2")
+        self.assertEqual(active[0]["progress_pct"], 50)
+
+    def test_gemini_filters_without_network(self) -> None:
+        import os
+
+        prev = os.environ.get("GEMINI_API_KEY")
+        os.environ["GEMINI_API_KEY"] = "dummy-key-for-filter-test"
+        try:
+            res = recommend_with_gemini(
+                self.payload,
+                mode="mood",
+                mood_prompt="Algo en inglés muy largo",
+                filters={"english_only": True, "max_pages": 100},
+            )
+            self.assertFalse(res["ok"])
+            self.assertIn("No hay candidatos", res["message"])
+        finally:
+            if prev is None:
+                os.environ.pop("GEMINI_API_KEY", None)
+            else:
+                os.environ["GEMINI_API_KEY"] = prev
+
+    def test_update_book_status_validation(self) -> None:
+        with self.assertRaises(ValueError):
+            update_book_status("page-1", "Estado Inventado")
+
+    def test_load_cached_library_default_ttl(self) -> None:
+        import inspect
+        import notion_sync
+
+        sig = inspect.signature(notion_sync.load_cached_library)
+        default_ttl = sig.parameters["max_age_seconds"].default
+        self.assertIsNotNone(default_ttl)
+        self.assertLess(default_ttl, 3600)
 
 
 if __name__ == "__main__":

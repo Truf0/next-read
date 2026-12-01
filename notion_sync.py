@@ -324,8 +324,11 @@ def sync_from_notion() -> dict[str, Any]:
     return library
 
 
-def load_cached_library(max_age_seconds: int | None = None) -> dict[str, Any] | None:
-    """Carga library.json si existe y no ha superado max_age_seconds."""
+DEFAULT_CACHE_TTL_SECONDS = 2400
+
+
+def load_cached_library(max_age_seconds: int | None = DEFAULT_CACHE_TTL_SECONDS) -> dict[str, Any] | None:
+    """Carga library.json si existe y no ha superado max_age_seconds (para no servir URLs S3 de Notion caducadas)."""
     if not CACHE_PATH.exists():
         return None
     try:
@@ -333,9 +336,12 @@ def load_cached_library(max_age_seconds: int | None = None) -> dict[str, Any] | 
     except (OSError, json.JSONDecodeError):
         return None
 
-    if max_age_seconds is not None and data.get("synced_at"):
+    if max_age_seconds is not None:
+        synced_raw = data.get("synced_at")
+        if not synced_raw:
+            return None
         try:
-            synced = datetime.fromisoformat(data["synced_at"])
+            synced = datetime.fromisoformat(synced_raw)
             age = (datetime.now(timezone.utc) - synced).total_seconds()
             if age > max_age_seconds:
                 return None

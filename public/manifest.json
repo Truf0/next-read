@@ -1,11 +1,11 @@
 {
-  "name": "Next Read · Oráculo Lector",
+  "name": "Next Read · Tu Librería Oráculo",
   "short_name": "Next Read",
-  "description": "Tu recomendador de lectura conectado a Notion y potenciado por Gemini",
+  "description": "Tu recomendador acogedor conectado a Notion y potenciado por Gemini",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0b1914",
-  "theme_color": "#1ed760",
+  "background_color": "#140e0b",
+  "theme_color": "#e0a96d",
   "icons": [
     {
       "src": "/icon.svg",
